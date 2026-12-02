@@ -33,11 +33,14 @@ unless EditableForm
           if originalUrl.indexOf(nestedParts[0]) > -1
             obj[nestedParts[0] + '_attributes'] = nested
           else
+            # Arrays of objects serialize as foo_attributes[0][bar], which every Rails param parser
+            # reads the same way. Rails 8 rejects the old foo_attributes[][bar] keys built here.
             if nestedParts.length > 1
-              obj[nestedParts[0] + '_attributes[]' + nestedParts[1] + '_attributes[]'] = nested
-              obj[nestedParts[0] + '_attributes[]'] = { 'id': nestedId[1] }
+              parent = { 'id': nestedId[1] }
+              parent[nestedParts[1] + '_attributes'] = [nested]
+              obj[nestedParts[0] + '_attributes'] = [parent]
             else
-              obj[nestedParts[0] + '_attributes[]'] = nested
+              obj[nestedParts[0] + '_attributes'] = [nested]
         else
           obj[myName] = myValue
 
